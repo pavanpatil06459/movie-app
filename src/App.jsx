@@ -1,10 +1,10 @@
-
 import { useEffect, useState } from "react";
 import Search from "./components/Search.jsx";
 import Spinner from "./components/Spinner.jsx";
 import MovieCart from "./components/MovieCart.jsx";
 import { useDebounce } from "react-use";
 import { getTrendingMovies, updateSearchCount } from "./components/appwrite.js";
+import Footer from "./components/Footer.jsx";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 
@@ -24,7 +24,6 @@ const App = () => {
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [trendingMovies, setTrendingMovies] = useState([]);
-
 
   // Fetch movies from TMDB API
   const fetchMovies = async (query = "") => {
@@ -64,7 +63,6 @@ const App = () => {
     }
   };
 
-
   // Debounce search to avoid unnecessary API calls
   useDebounce(
     () => {
@@ -72,7 +70,7 @@ const App = () => {
       fetchMovies(searchTerm);
     },
     500,
-    [searchTerm]
+    [searchTerm],
   );
 
   useEffect(() => {
@@ -105,10 +103,7 @@ const App = () => {
             Without the Hassle
           </h1>
 
-          <Search
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-          />
+          <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
         </header>
 
         {trendingMovies.length > 0 && (
@@ -118,8 +113,8 @@ const App = () => {
             <ul>
               {trendingMovies.map((movie, index) => (
                 <li key={movie.$id}>
-                <p>{index + 1}</p>
-                <img src={movie.poster_url} alt={movie.title} />
+                  <p>{index + 1}</p>
+                  <img src={movie.poster_url} alt={movie.title} />
                 </li>
               ))}
             </ul>
@@ -141,6 +136,9 @@ const App = () => {
             </ul>
           )}
         </section>
+        <div className="wrapper">
+          <Footer />
+        </div>
       </div>
     </main>
   );
