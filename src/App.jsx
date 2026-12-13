@@ -1,9 +1,10 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import Search from "./components/Search.jsx";
 import Spinner from "./components/Spinner.jsx";
 import MovieCart from "./components/MovieCart.jsx";
-import { useDebounce} from 'react-use'
-import { updateSearchCount } from "./components/appwrite.js";
+import { useDebounce } from "react-use";
+import { getTrendingMovies, updateSearchCount } from "./components/appwrite.js";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 
@@ -13,7 +14,7 @@ const API_OPTIONS = {
   method: "GET",
   headers: {
     accept: "application/json",
-    authorization: `Bearer ${API_KEY}`,
+    Authorization: `Bearer ${API_KEY}`,
   },
 };
 
@@ -22,63 +23,111 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [trendingMovies, setTrendingMovies] = useState([]);
 
-  const fetchMovies = async (query ='') => {
+
+  // Fetch movies from TMDB API
+  const fetchMovies = async (query = "") => {
     setErrorMessage("");
+
     try {
-      const endpoint = query 
-      ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
-     : `${API_BASE_URL}/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc`;
+      const endpoint = query.trim()
+        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query.trim())}`
+        : `${API_BASE_URL}/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc`;
 
       const response = await fetch(endpoint, API_OPTIONS);
 
       if (!response.ok) {
-        throw new Error(`Failed to fetch movies`);
+        throw new Error("Failed to fetch movies");
       }
 
       const data = await response.json();
 
-      // console.log(data);
-      //  check data is fetch or not in using console
+      const movies = data.results || [];
 
-      // setMovieList(data.result || 'failed to fetch movies');
-      setMovieList(data.results || []);
+      setMovieList(movies);
 
-
-
-      if (query && data.results?.length > 0) {
-        updateSearchCount(query, data.results[0]).catch((error) => {
-          console.error("Error updating Appwrite search count:", error);
-        });
+      // Update search count in Appwrite
+      if (query.trim() && movies.length > 0) {
+        try {
+          await updateSearchCount(query.trim(), movies[0]);
+        } catch (error) {
+          console.error("Appwrite search tracking error:", error);
+        }
       }
     } catch (error) {
       console.error("Error fetching movies:", error);
       setErrorMessage("Error fetching movies. Please try again later.");
+      setMovieList([]);
     } finally {
       setIsLoading(false);
     }
   };
 
-  useDebounce(() => {
-    setIsLoading(true);
-    fetchMovies(searchTerm);
-  }, 500, [searchTerm]);
+
+  // Debounce search to avoid unnecessary API calls
+  useDebounce(
+    () => {
+      setIsLoading(true);
+      fetchMovies(searchTerm);
+    },
+    500,
+    [searchTerm]
+  );
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadTrendingMovies = async () => {
+      const movies = await getTrendingMovies();
+      if (isActive) {
+        setTrendingMovies(movies);
+      }
+    };
+
+    loadTrendingMovies();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   return (
     <main>
       <div className="pattern" />
+
       <div className="wrapper">
         <header>
           <img src="./hero.png" alt="Hero Banner" />
+
           <h1>
             Find <span className="text-gradient">Movies</span> You'll Enjoy
-            Without the Hastle
+            Without the Hassle
           </h1>
-          <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+
+          <Search
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+          />
         </header>
 
+        {trendingMovies.length > 0 && (
+          <section className="trending">
+            <h2>Trending Movies</h2>
+
+            <ul>
+              {trendingMovies.map((movie, index) => (
+                <li key={movie.$id}>
+                <p>{index + 1}</p>
+                <img src={movie.poster_url} alt={movie.title} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="all-movies">
-          <h2 className="mt-10">All Movies</h2>
+          <h2>All Movies</h2>
 
           {isLoading ? (
             <Spinner />
@@ -87,7 +136,7 @@ const App = () => {
           ) : (
             <ul>
               {movieList.map((movie) => (
-              <MovieCart key={movie.id} movie={movie}/>
+                <MovieCart key={movie.id} movie={movie} />
               ))}
             </ul>
           )}
