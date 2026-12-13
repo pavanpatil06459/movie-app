@@ -1,16 +1,73 @@
-# React + Vite
+# 🎬 MovieMint
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Search movies and see what's trending, built with React, Appwrite and the TMDB API.
 
-Currently, two official plugins are available:
+**Live demo:** https://movie-mint.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+- 🔍 Movie search powered by TMDB
+- ⏱️ Debounced input to avoid an API call on every keystroke
+- 📈 Search counts stored in Appwrite
+- 🔥 Trending movies based on the most searched terms
+- 📱 Responsive layout
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend:** React, Vite, JavaScript
+- **Database:** Appwrite (TablesDB)
+- **Movie data:** TMDB API
+- **Hosting:** Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Getting Started
+
+```bash
+git clone https://github.com/pavanpatil06459/movie-app.git
+cd movie-app
+npm install
+```
+
+Create a `.env` file in the project root:
+
+```env
+VITE_TMDB_API_KEY=your_tmdb_key
+VITE_APPWRITE_PROJECT_ID=your_project_id
+VITE_APPWRITE_DATABASE_ID=your_database_id
+VITE_APPWRITE_COLLECTION_ID=your_table_id
+```
+
+Start the app:
+
+```bash
+npm run dev
+```
+
+## 🗄️ Appwrite Setup
+
+Create a table with these columns:
+
+| Column | Type |
+| --- | --- |
+| `searchTerm` | Text |
+| `count` | Integer |
+| `movie_id` | Integer |
+| `poster_url` | URL or Text |
+
+Give the role **Any** the Create, Read and Update permissions, and add your domain as a Web platform. These open permissions suit a learning project only.
+
+The endpoint is set in `appwrite.js`. Change it if your project is in another region.
+
+## 📚 What I Learned
+
+- Debouncing user input in React
+- Reading and writing data with Appwrite
+- Managing environment variables
+- Deploying a Vite app on Vercel
+
+## 🙏 Credits
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## 👤 Author
+
+**Pavan Patil** · [GitHub](https://github.com/pavanpatil06459)
