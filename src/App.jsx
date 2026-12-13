@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Search from "./components/Search.jsx";
 import Spinner from "./components/Spinner.jsx";
+import MovieCart from "./components/MovieCart.jsx";
+import { useDebounce} from 'react-use'
+import { updateSearchCount } from "./components/appwrite.js";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 
-const API_KEY = import.meta.env.VITE_TMBD_API_KEY;
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
 const API_OPTIONS = {
   method: "GET",
@@ -18,42 +21,48 @@ const App = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [movieList, setMovieList] = useState([]);
-  const [isLoading, setisLoading] = useState(false);
-  
-const fetchMovies = async () => {
-  setisLoading(true);
-  setErrorMessage("");
-  try {
-    const endpoint = `${API_BASE_URL}/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc`;
+  const [isLoading, setIsLoading] = useState(true);
 
-    const response = await fetch(endpoint, API_OPTIONS);
+  const fetchMovies = async (query ='') => {
+    setErrorMessage("");
+    try {
+      const endpoint = query 
+      ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
+     : `${API_BASE_URL}/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc`;
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch movies`);
-    }
+      const response = await fetch(endpoint, API_OPTIONS);
 
-    const data = await response.json();
+      if (!response.ok) {
+        throw new Error(`Failed to fetch movies`);
+      }
 
-    // console.log(data);
-    //  check data is fetch or not in using console
+      const data = await response.json();
 
+      // console.log(data);
+      //  check data is fetch or not in using console
 
       // setMovieList(data.result || 'failed to fetch movies');
-      setMovieList(data.results   || []);
-
-    setMovieList(data.results || 'failed to fetch movies');
-  } catch (error) {
-    console.error("Error fetching movies:", error);
-    setErrorMessage("Error fetching movies. Please try again later.");
-  } finally {
-    setisLoading(false);
-  }
-};
+      setMovieList(data.results || []);
 
 
-  useEffect(() => {
-    fetchMovies();
-  }, []);
+
+      if (query && data.results?.length > 0) {
+        updateSearchCount(query, data.results[0]).catch((error) => {
+          console.error("Error updating Appwrite search count:", error);
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching movies:", error);
+      setErrorMessage("Error fetching movies. Please try again later.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useDebounce(() => {
+    setIsLoading(true);
+    fetchMovies(searchTerm);
+  }, 500, [searchTerm]);
 
   return (
     <main>
@@ -69,19 +78,17 @@ const fetchMovies = async () => {
         </header>
 
         <section className="all-movies">
-          <h2 className="mt-[40px]">All Movies</h2>
+          <h2 className="mt-10">All Movies</h2>
 
           {isLoading ? (
-            <Spinner/>
+            <Spinner />
           ) : errorMessage ? (
             <p className="text-red-500">{errorMessage}</p>
           ) : (
             <ul>
               {movieList.map((movie) => (
-  <p key={movie.id} className="text-white">
-    {movie.title}
-  </p>
-))}
+              <MovieCart key={movie.id} movie={movie}/>
+              ))}
             </ul>
           )}
         </section>
