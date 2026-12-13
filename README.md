@@ -1,4 +1,4 @@
-# 🎬 MovieMint
+# 🎬 Movie Mint Nine
 
 Search movies and see what's trending, built with React, Appwrite and the TMDB API.
 
