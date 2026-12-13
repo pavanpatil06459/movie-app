@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+# Environment variables (never push secrets)
+.env
+.env.*
+!.env.example
