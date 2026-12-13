@@ -136,9 +136,9 @@ const App = () => {
             </ul>
           )}
         </section>
-        <div className="wrapper">
+        
           <Footer />
-        </div>
+        
       </div>
     </main>
   );
