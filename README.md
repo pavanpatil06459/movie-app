@@ -64,8 +64,6 @@ The endpoint is set in `appwrite.js`. Change it if your project is in another re
 - Managing environment variables
 - Deploying a Vite app on Vercel
 
-## 🙏 Credits
-
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## 👤 Author
